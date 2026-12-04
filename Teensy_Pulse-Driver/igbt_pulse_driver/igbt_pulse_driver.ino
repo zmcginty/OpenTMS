@@ -128,6 +128,7 @@ enum Edge : uint8_t {
   EDGE_NONE = 2 
 };
 
+//WTF kinda structure is this?? Just give every var it's own....
 struct Event {
   uint32_t ms;
   uint32_t train;
@@ -179,6 +180,7 @@ const char *const CODE_NAME[EV_COUNT] = {
   "FAULT_CLEARED"
 };
 
+//WTF?????
 const uint8_t CODE_SEV[EV_COUNT] = {
   SEV_FAULT, SEV_WARN, SEV_WARN, SEV_WARN, SEV_FAULT, SEV_WARN,
   SEV_FAULT, SEV_WARN, SEV_WARN, SEV_FAULT, SEV_FAULT,
@@ -188,8 +190,8 @@ const uint8_t CODE_SEV[EV_COUNT] = {
 const char *const SEV_NAME[] = { "INFO", "WARN", "FAULT" };
 const char *const EDGE_NAME[] = { "rise", "fall", "-" };
 
-constexpr uint16_t EVQ_SIZE = 64;
-Event evq[EVQ_SIZE];
+constexpr uint16_t EVENT_QUEUE_SIZE = 64;
+Event evq[EVENT_QUEUE_SIZE];
 uint16_t evHead = 0, evTail = 0;
 uint32_t evDropped = 0;
 
@@ -241,6 +243,7 @@ static inline bool fb1Active() { return digitalReadFast(IGBT1_FEEDBACK) == FB_AC
 static inline bool fb2Active() { return digitalReadFast(IGBT2_FEEDBACK) == FB_ACTIVE_LEVEL; }
 static inline bool fbActive(uint8_t ch) { return ch == 0 ? fb1Active() : fb2Active(); }
 
+//For mechanical safety relay control (if we have it)
 void setRelay(bool energize) {
   if (SAFETY_RELAY_PIN >= 0) {    // Check if we're actually using a safety-relay
     digitalWrite((uint8_t)SAFETY_RELAY_PIN, energize ? RELAY_ENERGIZED_LEVEL : !RELAY_ENERGIZED_LEVEL);
@@ -262,6 +265,7 @@ void resetStats() {
   }
 }
 
+//Need to go through and have clear explanation of what each statistic means
 // widths and delays of feedback pulses received from gate-drivers
 void addStat(uint8_t ch, uint8_t edge, uint32_t delayNs, uint32_t widthNs) {
   EdgeStats &s = stats[ch][edge];
@@ -293,7 +297,7 @@ void pushEvent(uint8_t ch, uint8_t code, uint8_t edge, uint32_t a, uint32_t b, b
   everPrinted[ch][code] = true;
   lastPrintMs[ch][code] = now;
 
-  uint16_t next = (evHead + 1) % EVQ_SIZE;
+  uint16_t next = (evHead + 1) % EVENT_QUEUE_SIZE;
   if (next == evTail) { evDropped++; return; }
   Event &e = evq[evHead];
   e.ms = now;
@@ -596,7 +600,7 @@ bool printEvent(const Event &e) {
 
 void drainOneEvent() {
   if (evTail == evHead) return;
-  if (printEvent(evq[evTail])) evTail = (evTail + 1) % EVQ_SIZE;
+  if (printEvent(evq[evTail])) evTail = (evTail + 1) % EVENT_QUEUE_SIZE;
 }
 
 void printRange(uint8_t ch, uint8_t e) {
@@ -657,6 +661,7 @@ void updateLed() {
 
 // STARTUP
 
+//TODO: Should I make this check for longer than 100ms??
 // Samples both status lines for 100 ms before any pulse is fired and reports
 // what the idle level looks like. Returns true if both lines appear idle. 
 // Run during setup to make sure we have the active-low/active-high polarity right.
@@ -703,9 +708,11 @@ void setup() {
 
   resetStats();
 
+  //Do I need to do this test-blip of the fault-LED??
   digitalWriteFast(FAULT_LED_PIN, HIGH);    // do a quick LED pulse during setup to verify that it works
   delay(200);
   digitalWriteFast(FAULT_LED_PIN, LOW);
+  //Do I need to do this test-blip of the fault-LED??
 
   Serial.printf("[INFO] IGBT pulse driver: DWELL=%luus (max %lu) INTERPULSE=%lums "
                 "INTER_TRAIN=%lums PULSES_PER_TRAIN=%lu\r\n",
@@ -736,6 +743,7 @@ void setup() {
 // LOOP
 // ============================================================================
 void loop() {
+  //TODO: Still gotta wrap my head around event-based.......
   if ((int32_t)(micros() - nextFireUs) >= 0) {
     doPulse();
     return;

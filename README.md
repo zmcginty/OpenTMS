@@ -6,6 +6,7 @@ An open-source transcranial magnetic stimulator (TMS) project, including coil de
 > This is **not** a legitimate medical device and is not a substitute for real TMS treatment. This is an experiment I built in my garage, and I cannot verify that it does what it's supposed to (if anyone wants to build an open-source MRI.... let me know...) This device is dangerous, it operates at energy levels more than enough to stop your heart, kill you, blow up and do lots of damage. If you're going to play with high energy pulsed power systems; be careful.
 
 ## Table of Contents
+- [Updates](#updates)
 - [TMS Coils](#tms-coils)
 - [Coil Cooling](#coil-cooling)
 - [Coil Materials](#coil-materials)
@@ -19,6 +20,21 @@ An open-source transcranial magnetic stimulator (TMS) project, including coil de
 - [TODO](#todo)
 
 ---
+
+## Updates
+
+### Switch-Mode Microwave Inverter Charging Circuit
+I've begun testing a modified microwave inverter/switch-mode power supply to replace the variable transformer, microwave step-up transformers, and rectifier. I modified a microwave inverter by removing the voltage-doubling rectifier off the transformer's secondary high-voltage winding, and using a custom built full-bridge rectifier (Note; you can't use standard high power diodes on these, they switch too fast for standard diodes' reverse-recovery time). Another note; these inverters are constant current supplies, so while they have a PWM control input, that input is for controlling power, not voltage. They will jump up to 5-6kV max voltage if the 220Hz PWM signal is over the minimum to turn it on (20% duty-cycle). So... while testing I learned this the hard way as you can see in the photo, showing half of my high-frequency rectifier (3*1.2kV diodes in series) which got vaporized by a 5kV 50uF capacitor. 
+<p align="center"><img src="System_Photos/IMG_2437.jpg" alt="fried rectums" width="200"/></p>
+I've ordered some SIC (silicon carbide shottky's) diodes which are rated for 1.7kV each, so total of 5.1kV and aparently are better at handling being in series without needing much resistance or capacitance to balance them out.
+More to come on this later; the inverters seem powerful enough to charge a relatively high capacitance pretty quickly, but I need to work out safe control for these with some added safety fallbacks.
+
+### Charge-Control firmware and host-software
+Charge control system now implements binary protocol under the hood which is more efficient and has crc/checksum for each telemetry packet from the teensy/mcu going to the host (For now the host is a computer running the serial_plot_pyqtgraph.ph script) and command packets going from the host computer to the teensy. 
+
+### Charging-Circuit Power Supply (might switch to switch-mode inverter Microwave PSU for charger)
+Testing controlled rectifier (triac phase-fired chopper) which works fine at low voltage, but seems to have issues when I run it through a microwave transformer, even at low voltage.
+Will the controlled rectifier end up working? or will I end up learning how to make a ~2kv couple thousand watt switch mode AC-DC supply first??
 
 ## TMS Coils
 
@@ -192,7 +208,7 @@ As much as I wanted to use a high-speed ADC and teensy to measure pulses, it wou
 
 
 ## TODO
-1. **UPDATE THE SCHEMATICS**
+1. **UPDATE THE SCHEMATICS** I need to update the OG schematics of the whole system with alot of the new changes to the charge-control and pulse-driver... I guess I'm hoping I'll just design a PCB and test it then I'll have the updated schematic.
 2. **Refine charge-control switch** The charge controller is working well now. But I'm using a rediculously big IGBT to switch just a few tens of amps. Need to find a smaller IGBT/switch which can withstand ~2-3kV to be on the safe-side.
 3. **Finish Integrating phase-control rectifier** I've built a phase control rectum-fryer, it works. Gotta increase the chooch-factor of the gate drivers primary drive-transistors a bit because the giant SCRs I'm using are thirsty. Still TODO here is add another DAC for the teensy to control the phase-angle the controlled rectumfryer fires at (how much of the wave it turns to DC), and add all the PID loops and stuff here. 
 4. **Process gate-driver fault feedback** Reading status/feedback from gate-drivers is working now and has latching/blinking LEDs/indicators to indicate warnings and faults. There is functionality to turn off a safety relay, disconnecting power from a subsystem or whole system which I'll get wired up later.

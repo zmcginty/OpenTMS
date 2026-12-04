@@ -81,6 +81,7 @@ const float MIN_VOLTAGE_THRESHOLD = -10;
 uint16_t NUM_AVG = 500;
 const uint16_t NUM_AVG_MIN = 1;
 const uint16_t NUM_AVG_MAX = 20000; // sanity ceiling for the 64-bit accumulator / loop time
+//Aparently wiht a 64bit acumulator, we can only average 20k samples.... 
 
 // ---------- Slow-task rates ----------
 // ADS1115: one "sweep" = one conversion on every channel in ADS1115_CHANNELS.

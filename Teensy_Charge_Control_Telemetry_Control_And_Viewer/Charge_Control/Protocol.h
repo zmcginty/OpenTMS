@@ -215,6 +215,7 @@ inline uint16_t crc16(const uint8_t *data, size_t len, uint16_t crc = 0xFFFF) {
   return crc;
 }
 
+// TODO: WTF IS COBS???? lol
 // ---------- COBS ----------
 // out must hold len + len/254 + 1 bytes. Returns encoded length (no delimiter).
 inline size_t cobsEncode(const uint8_t *in, size_t len, uint8_t *out) {
